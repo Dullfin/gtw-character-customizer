@@ -12,7 +12,7 @@ namespace CharacterCustomizer
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.Dullfin.CharacterCustomizer";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 
         internal static ManualLogSource Log;
 

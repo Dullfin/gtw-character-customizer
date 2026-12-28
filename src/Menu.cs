@@ -763,7 +763,7 @@ namespace CharacterCustomizer
         {
             var o = Outfits.Worn;
             WornLine();
-            if (BeginGroup("skin", "Skin image", o.Skin ?? "The game's own", null, null, "Choose"))
+            if (BeginGroup("skin", "Skin image", o.Skin ?? "Default", null, null, "Choose"))
             {
                 Theme.Para("Replaces the texture on the character. To draw your own: save the game's as an image, paint on it in any program, and save. It shows here right away.", Theme.Desc, CW - 28);
                 GUILayout.Space(8);
@@ -784,7 +784,7 @@ namespace CharacterCustomizer
                 GUILayout.FlexibleSpace();
                 GUILayout.EndHorizontal();
                 GUILayout.Space(8);
-                FileList("skin", Skins.List(), o.Skin, "The game's own", n => { o.Skin = n; Outfits.Changed(); });
+                FileList("skin", Skins.List(), o.Skin, "Default", n => { o.Skin = n; Outfits.Changed(); });
                 EndGroup();
             }
 
@@ -832,8 +832,7 @@ namespace CharacterCustomizer
             const float BtnW = 62f;
             float nameW = 138f, noteW = CW - 28 - 40 - nameW - BtnW - 8;
             Middle(() => GUILayout.Label(r.Name, _rowLabelSmall, GUILayout.Width(nameW)), 34);
-            string note = set ? (own.Colour ?? "Game colour") + (own.Finish != Finishes.Game ? ", " + own.Finish : "") + (own.Glow > 0f ? ", glows" : "")
-                : shown != null ? "As the " + Regions.Find(r.Follows).Name.ToLowerInvariant() : "As the game";
+            string note = set ? (own.Colour ?? "Default") + (own.Finish != Finishes.Game ? ", " + own.Finish : "") + (own.Glow > 0f ? ", glows" : "") : "Default";
             Middle(() => GUILayout.Label(note, set ? _mono : _note, GUILayout.Width(noteW)), 34);
             GUILayout.FlexibleSpace();
             Middle(() => Btn(editing ? "Close" : "Edit", editing ? _mini : _miniOutline, Open, GUILayout.Width(BtnW)), 34);
@@ -855,7 +854,7 @@ namespace CharacterCustomizer
                 _inGroup = false;
                 GUILayout.BeginHorizontal();
                 GUI.enabled = set;
-                Btn(r.Follows != null ? "Same as the " + Regions.Find(r.Follows).Name.ToLowerInvariant() : "Back to the game's", _miniOutline, () => { o.Colours.Remove(r.Id); _hex = null; Outfits.Changed(); });
+                Btn("Back to default", _miniOutline, () => { o.Colours.Remove(r.Id); _hex = null; Outfits.Changed(); });
                 GUI.enabled = true;
                 GUILayout.FlexibleSpace();
                 GUILayout.EndHorizontal();
@@ -986,13 +985,13 @@ namespace CharacterCustomizer
             var look = o.PeekPart(slot);
             var asset = look.UsesModel ? ModelLibrary.Peek(look.Model) : null;
             string line = look.Show == Shows.Hidden ? "Hidden" : look.Show == Shows.Always ? "Always on" : look.Show == Shows.Model ? look.Model ?? "No model picked yet"
-                : slot == Slots.Back ? "Nothing" : slot == Slots.Hat ? "Only the ones the game gives you" : slot == Slots.Glasses ? "Only in the levels that have them" : "As the game";
+                : slot == Slots.Back ? "Nothing" : slot == Slots.Hat ? "Only the ones the game gives you" : slot == Slots.Glasses ? "Only in the levels that have them" : "Default";
             string id = "slot-" + slot;
             if (!BeginGroup(id, Slots.Name(slot), line, null, null, "Change")) return;
 
             PartLook Edit() => o.Part(slot);
             var values = new List<string> { Shows.Game, Shows.Hidden, Shows.Model };
-            var names = new List<string> { slot == Slots.Back ? "Nothing" : "As the game", "Hidden", "A model" };
+            var names = new List<string> { slot == Slots.Back ? "Nothing" : "Default", "Hidden", "A model" };
             if (slot == Slots.Back) { values.RemoveAt(1); names.RemoveAt(1); }
             if (slot == Slots.Glasses) { values.Insert(1, Shows.Always); names.Insert(1, "Always on"); }
             Segmented(values.ToArray(), names.ToArray(), look.Show, v => { Edit().Show = v; Outfits.Changed(); }, -1f, true);

@@ -35,7 +35,7 @@ namespace CharacterCustomizer
     {
         public const string Game = "game", Matte = "matte", Glossy = "glossy", Metal = "metal";
         public static readonly string[] All = { Game, Matte, Glossy, Metal };
-        public static readonly string[] Names = { "As the game", "Matte", "Glossy", "Metal" };
+        public static readonly string[] Names = { "Default", "Matte", "Glossy", "Metal" };
     }
 
     internal static class Shows
@@ -133,7 +133,7 @@ namespace CharacterCustomizer
             if (colours > 0) bits.Add(colours == 1 ? "1 colour" : colours + " colours");
             if (models > 0) bits.Add(models == 1 ? "1 model" : models + " models");
             if (hidden > 0) bits.Add(hidden + " hidden");
-            return bits.Count == 0 ? "As the game" : string.Join(", ", bits);
+            return bits.Count == 0 ? "Default" : string.Join(", ", bits);
         }
     }
 

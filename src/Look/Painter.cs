@@ -29,6 +29,7 @@ namespace CharacterCustomizer.Look
         private string _sourceKey, _averagesKey;
         private Averages _averages;
         private int _averagesFor = -1;
+        private Outfit _askedFor; // the menu wants to know this outfit's own colours
 
         private Task _job;
         private int _jobRevision, _done = -1;
@@ -95,6 +96,7 @@ namespace CharacterCustomizer.Look
                 else if (o != null) Show();
                 _done = _jobRevision;
             }
+            if (_askedFor != null && (Read(_askedFor, out bool notYet) || !notYet)) _askedFor = null;
             if (_done == revision) return;
             if (o == null || Unpainted(o)) { Drop(); _done = revision; return; }
 
@@ -172,7 +174,11 @@ namespace CharacterCustomizer.Look
         {
             var rt = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32, linear ? RenderTextureReadWrite.Linear : RenderTextureReadWrite.sRGB);
             var prev = RenderTexture.active;
+            // while the menu is being drawn Unity has this off, and the copy would come out far too dark
+            bool srgb = GL.sRGBWrite;
+            GL.sRGBWrite = !linear;
             Graphics.Blit(tex, rt);
+            GL.sRGBWrite = srgb;
             RenderTexture.active = rt;
             var t = new Texture2D(size, size, TextureFormat.RGBA32, false, linear);
             t.ReadPixels(new Rect(0, 0, size, size), 0, 0);
@@ -190,7 +196,7 @@ namespace CharacterCustomizer.Look
         private static byte[] MakeHair()
         {
             var t = new byte[256];
-            for (int i = 0; i < 256; i++) { float x = Mathf.Clamp01((0.44f - i / 255f) / 0.18f); t[i] = (byte)(x * x * (3f - 2f * x) * 255f); }
+            for (int i = 0; i < 256; i++) { float x = Mathf.Clamp01((0.40f - i / 255f) / 0.14f); t[i] = (byte)(x * x * (3f - 2f * x) * 255f); }
             return t;
         }
 
@@ -429,14 +435,15 @@ namespace CharacterCustomizer.Look
 
         internal static void Free(ref Texture2D t) { if (t != null) UnityEngine.Object.Destroy(t); t = null; }
 
-        /// <summary>The colour a part has before any painting, for the menu.</summary>
+        /// <summary>The colour a part has before any painting, for the menu. Null until the next Update has read the texture.</summary>
         public Color? Before(Outfit o, Regions.Region r)
         {
-            if (_averagesFor != Outfits.Revision && _job == null)
+            if (_averagesFor != Outfits.Revision)
             {
+                _averagesFor = Outfits.Revision;
                 string key = null;
                 if (o?.Skin != null) Skins.Load(o.Skin, out key);
-                if (_averagesKey == (key ?? "game") || Read(o, out bool wait) || !wait) _averagesFor = Outfits.Revision;
+                if (_averagesKey != (key ?? "game")) _askedFor = o;
             }
             if (_averages == null) return null;
             var c = r.Id == Regions.Hair ? _averages.Hair : _averages.Label[r.Labels[0]];
